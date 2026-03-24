@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BREATHE — Meditation Timer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root {
+    --ink: #2c2a25;
+    --parchment: #f5f0e8;
+    --warm-sand: #e8e0d0;
+    --ochre: #b8956a;
+    --ochre-dim: #a07e56;
+    --moss: #7a8c6e;
+    --moss-dim: #5e6d54;
+    --stone: #9e9a91;
+    --faded-ink: #6b665c;
+    --gold: #c4a265;
+    --gold-glow: rgba(196, 162, 101, 0.15);
+    --shadow: rgba(44, 42, 37, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { height: 100%; }
+
+  body {
+    font-family: 'Zen Kaku Gothic New', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2.5rem 1.5rem;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(196, 162, 101, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 80%, rgba(122, 140, 110, 0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 860px;
+    animation: fadeIn 1.2s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Date ── */
+  .date {
+    font-family: 'Zen Kaku Gothic New', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    font-size: 0.62rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 0.8rem;
+    animation: fadeIn 1.6s ease-out 0.1s both;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    font-weight: 300;
+    font-size: 1rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--faded-ink);
+    margin-bottom: 2rem;
+    animation: fadeIn 1.8s ease-out 0.2s both;
+  }
+
+  /* ── Wisdom + Notes ── */
+  .wisdom-row {
+    display: flex;
+    gap: 1px;
+    width: 100%;
+    margin-bottom: 2.5rem;
+    animation: fadeIn 1.8s ease-out 0.3s both;
+    background: var(--warm-sand);
+    border: 1px solid var(--warm-sand);
+    border-radius: 3px;
+    overflow: hidden;
+    min-height: 140px;
+  }
+
+  .wisdom-box {
+    flex: 1;
+    background: var(--parchment);
+    padding: 1.6rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .wisdom-source {
+    font-family: 'Zen Kaku Gothic New', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 0.75rem;
+  }
+
+  .wisdom-text {
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+
+  .notes-box {
+    flex: 1;
+    background: var(--parchment);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notes-label {
+    font-family: 'Zen Kaku Gothic New', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--stone);
+    padding: 1.2rem 1.5rem 0.5rem;
+  }
+
+  .notes-textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    resize: none;
+    padding: 0 1.5rem 1.2rem;
+    font-family: 'Zen Kaku Gothic New', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .notes-textarea::placeholder {
+    color: var(--stone);
+    opacity: 0.55;
+  }
+
+  /* ── Duration ── */
+  .duration-selector {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.8rem;
+    animation: fadeIn 1.8s ease-out 0.4s both;
+  }
+
+  .duration-btn {
+    font-family: 'Zen Kaku Gothic New', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    padding: 0.55rem 1.3rem;
+    border: 1px solid var(--warm-sand);
+    background: transparent;
+    color: var(--faded-ink);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.35s ease;
+    text-transform: uppercase;
+  }
+
+  .duration-btn:hover { border-color: var(--ochre); color: var(--ochre); }
+  .duration-btn.active { background: var(--ink); border-color: var(--ink); color: var(--parchment); }
+
+  /* ── Ensō / Timer ── */
+  .enso {
+    width: 290px;
+    height: 290px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.4rem;
+  }
+
+  .enso svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .enso-circle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-dasharray: 880;
+    stroke-dashoffset: 880;
+    opacity: 0.18;
+    animation: drawEnso 2.5s ease-out 0.3s forwards;
+  }
+
+  .enso-progress {
+    fill: none;
+    stroke: var(--ochre);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 880;
+    stroke-dashoffset: 880;
+    opacity: 0.7;
+    transition: stroke-dashoffset 0.25s ease;
+  }
+
+  .enso-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 44;
+    cursor: grab;
+    pointer-events: stroke;
+  }
+
+  .enso-hit:active { cursor: grabbing; }
+
+  .drag-handle {
+    r: 7;
+    fill: var(--ochre);
+    stroke: var(--parchment);
+    stroke-width: 2;
+    opacity: 0;
+    transition: opacity 0.3s;
+    cursor: grab;
+    filter: drop-shadow(0 0 4px rgba(184, 149, 106, 0.35));
+    pointer-events: all;
+  }
+
+  .drag-handle:active { cursor: grabbing; }
+  .enso.seekable .drag-handle { opacity: 1; }
+
+  @keyframes drawEnso {
+    to { stroke-dashoffset: 38; }
+  }
+
+  .timer-display {
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    font-weight: 300;
+    font-size: 4rem;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    user-select: none;
+    transition: color 0.3s;
+    line-height: 1;
+    pointer-events: none;
+    position: relative;
+    z-index: 2;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "lnum" 1, "tnum" 1;
+  }
+
+  .timer-display.dragging { color: var(--ochre); }
+
+  .seek-hint {
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    color: var(--stone);
+    height: 1rem;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.4s;
+    margin-bottom: 1.2rem;
+  }
+
+  .seek-hint.visible { opacity: 1; }
+
+  /* ── Controls ── */
+  .controls {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    animation: fadeIn 1.8s ease-out 0.6s both;
+  }
+
+  .ctrl-btn {
+    font-family: 'Zen Kaku Gothic New', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.8rem;
+    border: 1px solid var(--warm-sand);
+    background: transparent;
+    color: var(--faded-ink);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.35s ease;
+  }
+
+  .ctrl-btn:hover { border-color: var(--stone); color: var(--ink); }
+  .ctrl-btn.primary { background: var(--moss); border-color: var(--moss); color: var(--parchment); }
+  .ctrl-btn.primary:hover { background: var(--moss-dim); border-color: var(--moss-dim); }
+  .ctrl-btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+
+  .state-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--stone);
+    height: 1rem;
+    animation: fadeIn 1.8s ease-out 0.8s both;
+  }
+
+  /* ── Breathing ── */
+  .breath-ring {
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .breathing .breath-ring {
+    animation: breathe 8s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.92); opacity: 0.08; }
+    50%      { transform: scale(1.08); opacity: 0.25; }
+  }
+
+  @keyframes completionPulse {
+    0%   { opacity: 0; transform: scale(0.95); }
+    50%  { opacity: 0.15; transform: scale(1.05); }
+    100% { opacity: 0; transform: scale(1.1); }
+  }
+
+  .completion-flash {
+    position: absolute;
+    width: 270px;
+    height: 270px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .completion-flash.active {
+    animation: completionPulse 2s ease-out forwards;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    .wisdom-row { flex-direction: column; }
+    .enso { width: 250px; height: 250px; }
+    .timer-display { font-size: 3.2rem; }
+    .duration-selector { gap: 0.3rem; }
+    .duration-btn { padding: 0.5rem 1rem; font-size: 0.66rem; }
+    .controls { gap: 1rem; }
+    .ctrl-btn { padding: 0.6rem 1.3rem; font-size: 0.62rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="date" id="dateDisplay"></div>
+  <div class="title">Breathe</div>
+
+  <!-- Wisdom + Notes -->
+  <div class="wisdom-row">
+    <div class="wisdom-box">
+      <div class="wisdom-source" id="wisdomSource"></div>
+      <div class="wisdom-text" id="wisdomText"></div>
+    </div>
+    <div class="notes-box">
+      <div class="notes-label">Reflections &amp; Notes</div>
+      <textarea
+        class="notes-textarea"
+        id="notesArea"
+        placeholder="Write your interpretation of today's wisdom, or any thoughts following your meditation…"
+        rows="4"
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- Duration -->
+  <div class="duration-selector">
+    <button class="duration-btn active" data-minutes="5">5 min</button>
+    <button class="duration-btn" data-minutes="10">10 min</button>
+    <button class="duration-btn" data-minutes="15">15 min</button>
+  </div>
+
+  <!-- Timer ring -->
+  <div class="enso" id="enso">
+    <svg viewBox="0 0 300 300" id="ensoSvg">
+      <circle class="enso-circle" cx="150" cy="150" r="140" />
+      <circle class="enso-progress" id="progressRing" cx="150" cy="150" r="140"
+              transform="rotate(-90 150 150)" />
+      <circle class="enso-hit" id="ensoHit" cx="150" cy="150" r="140"
+              transform="rotate(-90 150 150)" />
+      <circle class="drag-handle" id="dragHandle" cx="150" cy="10" />
+    </svg>
+    <div class="breath-ring"></div>
+    <div class="completion-flash" id="completionFlash"></div>
+    <div class="timer-display" id="timerDisplay">05:00</div>
+  </div>
+
+  <div class="seek-hint" id="seekHint">drag the ring to seek</div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="resetBtn" disabled>Reset</button>
+    <button class="ctrl-btn primary" id="startBtn">Begin</button>
+  </div>
+
+  <div class="state-label" id="stateLabel"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // ==================================
+  // DATE
+  // ==================================
+  (function() {
+    const d = new Date();
+    document.getElementById('dateDisplay').textContent =
+      d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  })();
+
+  // ==================================
+  // WISDOM PASSAGES
+  // ==================================
+  const wisdoms = [
+    { text: "In the end, only three things matter: how much you loved, how gently you lived, and how gracefully you let go of things not meant for you.", source: "The Buddha" },
+    { text: "Do not dwell in the past, do not dream of the future, concentrate the mind on the present moment.", source: "The Buddha" },
+    { text: "The mind is everything. What you think you become.", source: "The Buddha" },
+    { text: "Peace comes from within. Do not seek it without.", source: "The Buddha" },
+    { text: "Nothing is permanent. Everything is subject to change. Being is always becoming.", source: "The Buddha" },
+    { text: "You yourself, as much as anybody in the entire universe, deserve your love and affection.", source: "The Buddha" },
+    { text: "Silence is an empty space. Space is the home of the awakened mind.", source: "The Buddha" },
+    { text: "Thousands of candles can be lighted from a single candle. Happiness never decreases by being shared.", source: "The Buddha" },
+    { text: "If you light a lamp for someone else, it will also brighten your own path.", source: "The Buddha" },
+    { text: "The whole moon and the entire sky are reflected in one dewdrop on the grass.", source: "Dogen Zenji" },
+    { text: "When you do something, you should burn yourself up completely, like a good bonfire, leaving no trace of yourself.", source: "Shunryu Suzuki" },
+    { text: "Muddy water is best cleared by leaving it alone.", source: "Alan Watts" },
+    { text: "We are here to awaken from our illusion of separateness.", source: "Thich Nhat Hanh" },
+    { text: "Letting go gives us freedom, and freedom is the only condition for happiness.", source: "Thich Nhat Hanh" },
+    { text: "Walk as if you are kissing the Earth with your feet.", source: "Thich Nhat Hanh" },
+    { text: "In this moment, there is plenty of time. In this moment, you are precisely as you should be.", source: "Pema Chodron" },
+    { text: "Sitting quietly, doing nothing, spring comes, and the grass grows by itself.", source: "Matsuo Basho" },
+    { text: "No snowflake ever falls in the wrong place.", source: "Zen Proverb" },
+    { text: "When walking, walk. When eating, eat.", source: "Zen Proverb" },
+    { text: "Before enlightenment, chop wood, carry water. After enlightenment, chop wood, carry water.", source: "Zen Proverb" },
+    { text: "The obstacle is the path.", source: "Zen Proverb" },
+    { text: "Zen is not some kind of excitement, but concentration on our usual everyday routine.", source: "Shunryu Suzuki" },
+    { text: "To understand everything is to forgive everything.", source: "The Buddha" },
+    { text: "The way is not in the sky. The way is in the heart.", source: "The Buddha" },
+    { text: "Every morning we are born again. What we do today is what matters most.", source: "The Buddha" },
+  ];
+
+  (function() {
+    const now = new Date();
+    const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    const w = wisdoms[dayOfYear % wisdoms.length];
+    document.getElementById('wisdomText').textContent = '"' + w.text + '"';
+    document.getElementById('wisdomSource').textContent = '-- ' + w.source;
+  })();
+
+  // ==================================
+  // AUDIO - Tingsha Bells
+  // ==================================
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playBell(type) {
+    ensureAudioCtx();
+    const now = audioCtx.currentTime;
+
+    const configs = {
+      start: {
+        fundamentals: [262, 264],
+        harmonics: [
+          { ratio: 2.0, gain: 0.06, decay: 5.0 },
+          { ratio: 2.92, gain: 0.03, decay: 3.5 },
+          { ratio: 4.16, gain: 0.015, decay: 2.5 },
+        ],
+        mainGain: 0.14, decay: 7.0,
+      },
+      end: {
+        fundamentals: [220, 222.5],
+        harmonics: [
+          { ratio: 2.0, gain: 0.05, decay: 6.0 },
+          { ratio: 3.0, gain: 0.025, decay: 4.0 },
+          { ratio: 4.2, gain: 0.012, decay: 3.0 },
+        ],
+        mainGain: 0.14, decay: 8.0,
+      }
+    };
+
+    const cfg = configs[type] || configs.start;
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(1.0, now);
+    master.connect(audioCtx.destination);
+
+    cfg.fundamentals.forEach(freq => {
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      const vibrato = audioCtx.createOscillator();
+      const vibratoGain = audioCtx.createGain();
+      vibrato.frequency.setValueAtTime(4.5, now);
+      vibratoGain.gain.setValueAtTime(0.8, now);
+      vibratoGain.gain.exponentialRampToValueAtTime(0.01, now + cfg.decay * 0.7);
+      vibrato.connect(vibratoGain);
+      vibratoGain.connect(osc.frequency);
+      vibrato.start(now);
+      vibrato.stop(now + cfg.decay);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(cfg.mainGain, now + 0.003);
+      env.gain.exponentialRampToValueAtTime(cfg.mainGain * 0.6, now + 0.15);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + cfg.decay);
+
+      osc.connect(env);
+      env.connect(master);
+      osc.start(now);
+      osc.stop(now + cfg.decay + 0.1);
+
+      cfg.harmonics.forEach(h => {
+        const hOsc = audioCtx.createOscillator();
+        const hEnv = audioCtx.createGain();
+        hOsc.type = 'sine';
+        hOsc.frequency.setValueAtTime(freq * h.ratio, now);
+        hEnv.gain.setValueAtTime(0.0001, now);
+        hEnv.gain.linearRampToValueAtTime(h.gain, now + 0.002);
+        hEnv.gain.exponentialRampToValueAtTime(0.0001, now + h.decay);
+        hOsc.connect(hEnv);
+        hEnv.connect(master);
+        hOsc.start(now);
+        hOsc.stop(now + h.decay + 0.1);
+      });
+    });
+
+    const dur = 0.04;
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+    const sd = buf.getChannelData(0);
+    for (let i = 0; i < sd.length; i++) {
+      const t = i / audioCtx.sampleRate;
+      sd[i] = (Math.random() * 2 - 1) * Math.exp(-t / 0.006) * 0.04;
+    }
+    const src = audioCtx.createBufferSource();
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.setValueAtTime(cfg.fundamentals[0] * 3, now);
+    flt.Q.setValueAtTime(2, now);
+    src.buffer = buf;
+    src.connect(flt);
+    flt.connect(master);
+    src.start(now);
+  }
+
+  // ==================================
+  // TIMER
+  // ==================================
+  let totalSeconds = 5 * 60;
+  let remainingSeconds = totalSeconds;
+  let timerInterval = null;
+  let isRunning = false;
+  let isPaused = false;
+
+  const timerDisplay    = document.getElementById('timerDisplay');
+  const startBtn        = document.getElementById('startBtn');
+  const resetBtn        = document.getElementById('resetBtn');
+  const stateLabel      = document.getElementById('stateLabel');
+  const progressRing    = document.getElementById('progressRing');
+  const ensoEl          = document.getElementById('enso');
+  const ensoSvg         = document.getElementById('ensoSvg');
+  const seekHint        = document.getElementById('seekHint');
+  const completionFlash = document.getElementById('completionFlash');
+  const dragHandle      = document.getElementById('dragHandle');
+  const ensoHit         = document.getElementById('ensoHit');
+
+  const RADIUS = 140, CX = 150, CY = 150;
+  const circumference = 2 * Math.PI * RADIUS;
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
+
+  function updateDisplay() {
+    timerDisplay.textContent = formatTime(remainingSeconds);
+    const progress = totalSeconds > 0 ? (totalSeconds - remainingSeconds) / totalSeconds : 0;
+    progressRing.style.strokeDashoffset = circumference * (1 - progress);
+
+    // Position drag handle on the ring
+    const angle = progress * 2 * Math.PI - Math.PI / 2;
+    dragHandle.setAttribute('cx', CX + RADIUS * Math.cos(angle));
+    dragHandle.setAttribute('cy', CY + RADIUS * Math.sin(angle));
+  }
+
+  function setDuration(minutes) {
+    if (isRunning) return;
+    totalSeconds = minutes * 60;
+    remainingSeconds = totalSeconds;
+    isPaused = false;
+    updateDisplay();
+    stateLabel.textContent = '';
+    startBtn.textContent = 'Begin';
+    startBtn.disabled = false;
+    resetBtn.disabled = true;
+    ensoEl.classList.remove('seekable');
+    document.querySelectorAll('.duration-btn').forEach(b =>
+      b.classList.toggle('active', parseInt(b.dataset.minutes) === minutes));
+  }
+
+  function startTimer() {
+    if (remainingSeconds <= 0) return;
+    ensureAudioCtx();
+    if (!isPaused) playBell('start');
+
+    isRunning = true;
+    isPaused = false;
+    ensoEl.classList.add('breathing', 'seekable');
+    startBtn.textContent = 'Pause';
+    resetBtn.disabled = false;
+    stateLabel.textContent = 'meditating';
+    seekHint.classList.add('visible');
+    document.querySelectorAll('.duration-btn').forEach(b => b.disabled = true);
+
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      updateDisplay();
+      if (remainingSeconds <= 0) completeTimer();
+    }, 1000);
+  }
+
+  function completeTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    isRunning = false;
+    ensoEl.classList.remove('breathing', 'seekable');
+    stateLabel.textContent = 'complete';
+    startBtn.textContent = 'Begin';
+    startBtn.disabled = true;
+    seekHint.classList.remove('visible');
+    document.querySelectorAll('.duration-btn').forEach(b => b.disabled = false);
+    completionFlash.classList.add('active');
+    setTimeout(() => completionFlash.classList.remove('active'), 2200);
+    playBell('end');
+    setTimeout(() => playBell('end'), 2500);
+  }
+
+  function pauseTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    isRunning = false;
+    isPaused = true;
+    ensoEl.classList.remove('breathing');
+    ensoEl.classList.add('seekable');
+    startBtn.textContent = 'Resume';
+    stateLabel.textContent = 'paused';
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    isRunning = false;
+    isPaused = false;
+    remainingSeconds = totalSeconds;
+    ensoEl.classList.remove('breathing', 'seekable');
+    updateDisplay();
+    startBtn.textContent = 'Begin';
+    startBtn.disabled = false;
+    resetBtn.disabled = true;
+    stateLabel.textContent = '';
+    seekHint.classList.remove('visible');
+    document.querySelectorAll('.duration-btn').forEach(b => b.disabled = false);
+  }
+
+  startBtn.addEventListener('click', () => isRunning ? pauseTimer() : startTimer());
+  resetBtn.addEventListener('click', resetTimer);
+  document.querySelectorAll('.duration-btn').forEach(btn =>
+    btn.addEventListener('click', () => setDuration(parseInt(btn.dataset.minutes))));
+
+  // ==================================
+  // DRAG-TO-SEEK
+  // ==================================
+  let isDragging = false;
+  let wasRunningBeforeDrag = false;
+
+  function getAngleFromEvent(e) {
+    const rect = ensoSvg.getBoundingClientRect();
+    const sx = 300 / rect.width, sy = 300 / rect.height;
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    const x = (cx - rect.left) * sx - CX;
+    const y = (cy - rect.top) * sy - CY;
+    let a = Math.atan2(y, x) + Math.PI / 2;
+    if (a < 0) a += 2 * Math.PI;
+    return a / (2 * Math.PI);
+  }
+
+  function seekTo(frac) {
+    frac = Math.max(0, Math.min(0.999, frac));
+    remainingSeconds = Math.round(totalSeconds * (1 - frac));
+    updateDisplay();
+  }
+
+  function onDragStart(e) {
+    if (!isRunning && !isPaused) return;
+    e.preventDefault();
+    isDragging = true;
+    wasRunningBeforeDrag = isRunning;
+    timerDisplay.classList.add('dragging');
+    if (isRunning) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    seekTo(getAngleFromEvent(e));
+  }
+
+  function onDragMove(e) {
+    if (!isDragging) return;
+    e.preventDefault();
+    seekTo(getAngleFromEvent(e));
+  }
+
+  function onDragEnd() {
+    if (!isDragging) return;
+    isDragging = false;
+    timerDisplay.classList.remove('dragging');
+    if (remainingSeconds <= 0) {
+      completeTimer();
+    } else if (wasRunningBeforeDrag) {
+      isRunning = true;
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateDisplay();
+        if (remainingSeconds <= 0) completeTimer();
+      }, 1000);
+    }
+  }
+
+  ensoHit.addEventListener('mousedown', onDragStart);
+  dragHandle.addEventListener('mousedown', onDragStart);
+  window.addEventListener('mousemove', onDragMove);
+  window.addEventListener('mouseup', onDragEnd);
+
+  ensoHit.addEventListener('touchstart', onDragStart, { passive: false });
+  dragHandle.addEventListener('touchstart', onDragStart, { passive: false });
+  window.addEventListener('touchmove', onDragMove, { passive: false });
+  window.addEventListener('touchend', onDragEnd);
+
+  // ==================================
+  // INIT
+  // ==================================
+  progressRing.style.strokeDasharray = circumference;
+  progressRing.style.strokeDashoffset = circumference;
+  updateDisplay();
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
